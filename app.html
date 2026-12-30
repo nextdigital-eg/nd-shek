@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دفتر الشيكات — مين عليه شيك، وامتى</title>
+<meta name="description" content="دفتر شيكات للمحل والورشة: وارد وصادر، تاريخ الاستحقاق، والمستحق خلال الأسبوع والمتأخر — على جهازك من غير حساب.">
+<style>
+:root{--cream:#f7f2e8;--card:#fff;--ink:#1c1a17;--muted:#6f665a;--accent:#1f6b4f;--num:#a35a24;--line:#e7e0d3;--bad:#a8321f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+.top{background:var(--accent);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:54px}
+.top b{font-size:15px}
+.top a{margin-inline-start:auto;color:#fff;text-decoration:none;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:7px 12px;border-radius:999px}
+h1{font-size:25px;line-height:1.35;margin:22px 0 6px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:18px}
+.panel h2{margin:0 0 14px;font-size:18px}
+.fld{display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:12px}
+.fld>span{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:5px}
+.fld input,.fld select{width:100%;height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:11px;padding:0 12px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.btn{width:100%;border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:800;font-size:15px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.alt{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:6px 0 0}
+.actions .btn{width:auto;flex:1;min-width:130px}
+.err{color:var(--bad);font-size:13px;font-weight:700;margin:2px 0 8px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:right;font-size:11.5px;color:var(--muted);font-weight:800;border-bottom:1px solid var(--line);padding:6px 4px}
+td{padding:8px 4px;border-bottom:1px solid #f0ece2;vertical-align:middle}
+td.n{white-space:nowrap;font-weight:800;unicode-bidi:isolate;direction:ltr;text-align:right}
+.neg{color:var(--bad)}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.box{background:#faf7f0;border-radius:12px;padding:11px 13px}
+.box .l{font-size:12px;color:var(--muted);font-weight:800;margin-bottom:2px}
+.box .v{font-size:19px;font-weight:800;unicode-bidi:isolate;direction:ltr;text-align:right}
+.acts{display:flex;gap:4px;justify-content:flex-start;flex-wrap:nowrap}
+.mini{background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--accent);font-weight:800;font-size:12px;padding:4px 8px;cursor:pointer;white-space:nowrap}
+.mini.del{color:var(--bad)}
+.empty{color:var(--muted);font-size:14px;margin:6px 0 0}
+.foot{color:var(--muted);font-size:12.5px;margin:26px 0 40px}
+.tag{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:#f1ece0;color:var(--muted)}
+.tag.in{background:#e8f1ec;color:var(--accent)}
+.tag.out{background:#fdece7;color:var(--bad)}
+@media print{.top,.panel#addPanel,.foot,h1,.sub,.mini,.actions,.stat,#filterPanel{display:none!important}.wrap{max-width:none;padding:0}#listPanel{border:0;padding:0 8mm}}
+@media (max-width:560px){.stat{grid-template-columns:1fr 1fr}.stat .box:last-child{grid-column:1/-1}.two,.three{grid-template-columns:1fr}#c-rows th,#c-rows td{font-size:12px;padding:6px 3px}#c-rows .mini{font-size:11px;padding:3px 5px}#listPanel table tr>:nth-child(4){display:none}}
+</style></head><body>
+<div class="top"><div class="wrap"><b>دفتر الشيكات</b><a href="./">الصفحة</a></div></div>
+<div class="wrap">
+<h1>مين عليه شيك، وامتى يستحق؟</h1>
+<p class="sub">سجّل الشيك الوارد والصادر بتاريخ استحقاقه، والدفتر يقولك المستحق خلال الأسبوع وإيه اللي عدّى من غير تحصيل — بدل ما تفتكر في نص الشهر إن فيه شيك فاتك.</p>
+
+<div class="panel" id="addPanel">
+  <h2>١. شيك جديد</h2>
+  <div class="two">
+    <label class="fld"><span>نوع الشيك</span>
+      <select id="c-dir">
+        <option value="in">وارد (ليّا عند الناس)</option>
+        <option value="out">صادر (أنا اللي بدفع)</option>
+      </select>
+    </label>
+    <label class="fld"><span>اسم الطرف</span><input id="c-party" placeholder="مثال: ورشة النور"></label>
+  </div>
+  <div class="two">
+    <label class="fld"><span>المبلغ</span><input id="c-amt" inputmode="numeric" placeholder="5000"></label>
+    <label class="fld"><span>تاريخ الاستحقاق</span><input id="c-due" type="date"></label>
+  </div>
+  <div class="two">
+    <label class="fld"><span>البنك (اختياري)</span><input id="c-bank" placeholder="مثال: الأهلي"></label>
+    <label class="fld"><span>رقم الشيك (اختياري)</span><input id="c-no" inputmode="numeric" placeholder="123456"></label>
+  </div>
+  <p class="err" id="c-err"></p>
+  <div class="actions"><button class="btn" id="c-add">ضيف الشيك</button></div>
+</div>
+
+<div class="panel" id="listPanel">
+  <h2>٢. الأرقام</h2>
+  <div class="stat">
+    <div class="box"><div class="l">مستحق خلال 7 أيام (وارد)</div><div class="v" id="t-soon">0</div></div>
+    <div class="box"><div class="l">متأخر من غير تحصيل</div><div class="v" id="t-late">0</div></div>
+    <div class="box"><div class="l">إجمالي الوارد المعلّق</div><div class="v" id="t-in">0</div></div>
+  </div>
+  <h2 style="margin-top:18px">٣. الشيكات</h2>
+  <div class="two" id="filterPanel" style="margin-bottom:12px">
+    <label class="fld"><span>اعرض</span>
+      <select id="f-view">
+        <option value="all">كل الشيكات</option>
+        <option value="pend">المعلّقة بس</option>
+        <option value="in">الوارد بس</option>
+        <option value="out">الصادر بس</option>
+      </select>
+    </label>
+    <label class="fld"><span>إجمالي الصادر المعلّق</span><input id="t-out" value="0" readonly></label>
+  </div>
+  <div class="tw"><table><thead><tr><th>الطرف</th><th>المبلغ</th><th>الاستحقاق</th><th>الحالة</th><th></th></tr></thead><tbody id="c-rows"></tbody></table></div>
+  <p class="empty" id="c-empty">لسه مفيش شيكات مسجلة. ضيف أول شيك من فوق.</p>
+  <div class="actions"><button class="btn alt" id="c-print">اطبع قايمة الشيكات</button></div>
+</div>
+
+<p class="foot">كل حاجة بتتحفظ على جهازك في المتصفح، مفيش سيرفر ولا حساب. الدفتر بيقولك الشيك امتى يستحق وبس — التحصيل انت بتعمله في البنك.</p>
+</div>
+<script>
+var KEY='shek-v1';
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');return {ch:s.ch||[]}}catch(e){return {ch:[]}}}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function val(id){var e=document.getElementById(id);return e?(e.value||'').trim():''}
+function num(x){var s=String(x==null?'':x).replace(/[\u0660-\u0669]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[^\d.\-]/g,'');var n=parseFloat(s);return isFinite(n)?n:0}
+function plain(n){return (Math.round(n*100)/100).toLocaleString('en-US')}
+function p2(n){return (n<10?'0':'')+n}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function plusDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function statusTag(c){
+  if(c.status==='paid')return '<span class="tag in">محصل</span>';
+  if(c.status==='back')return '<span class="tag out">مرتجع</span>';
+  if(c.due<todayISO())return '<span class="tag out">متأخر</span>';
+  return '<span class="tag">معلّق</span>';
+}
+
+function render(){
+  var s=load(),t=todayISO(),soon=plusDays(7),view=document.getElementById('f-view').value;
+  var pend=s.ch.filter(function(c){return c.status==='pend'});
+  var soonSum=0,lateSum=0,inSum=0,outSum=0;
+  pend.forEach(function(c){
+    if(c.dir==='in'){
+      inSum+=c.amt;
+      if(c.due<t)lateSum+=c.amt;
+      else if(c.due<=soon)soonSum+=c.amt;
+    } else outSum+=c.amt;
+  });
+  document.getElementById('t-soon').textContent=plain(soonSum);
+  document.getElementById('t-late').textContent=plain(lateSum);
+  document.getElementById('t-in').textContent=plain(inSum);
+  document.getElementById('t-out').value=plain(outSum);
+  var rows=s.ch.slice().sort(function(a,b){return a.due<b.due?-1:a.due>b.due?1:0}).filter(function(c){
+    if(view==='all')return true;
+    if(view==='pend')return c.status==='pend';
+    return c.dir===view;
+  });
+  document.getElementById('c-rows').innerHTML=rows.map(function(c){
+    return '<tr><td>'+esc(c.party)+' <span class="tag'+(c.dir==='in'?' in':' out')+'">'+(c.dir==='in'?'وارد':'صادر')+'</span></td>'+
+      '<td class="n">'+plain(c.amt)+'</td>'+
+      '<td class="n'+((c.status==='pend'&&c.due<t)?' neg':'')+'">'+c.due+'</td>'+
+      '<td>'+statusTag(c)+'</td>'+
+      '<td><div class="acts">'+(c.status==='pend'?'<button class="mini" data-act="paid" data-id="'+c.id+'">حصّل</button><button class="mini" data-act="back" data-id="'+c.id+'">رجع</button>':'')+
+      '<button class="mini del" data-act="del" data-id="'+c.id+'">امسح</button></div></td></tr>';
+  }).join('');
+  document.getElementById('c-empty').style.display=rows.length?'none':'block';
+  Array.prototype.forEach.call(document.querySelectorAll('#c-rows [data-act]'),function(b){
+    b.onclick=function(){
+      var s2=load(),id=b.getAttribute('data-id'),act=b.getAttribute('data-act');
+      if(act==='del'){s2.ch=s2.ch.filter(function(c){return c.id!==id});}
+      else{s2.ch.forEach(function(c){if(c.id===id)c.status=(act==='paid'?'paid':'back')});}
+      save(s2);render();
+    };
+  });
+}
+
+document.getElementById('c-add').onclick=function(){
+  var err=document.getElementById('c-err'),party=val('c-party'),amt=num(val('c-amt')),due=val('c-due');
+  if(!party){err.textContent='اكتب اسم الطرف.';return}
+  if(amt<=0){err.textContent='اكتب المبلغ بالأرقام.';return}
+  if(!due){err.textContent='اختار تاريخ الاستحقاق.';return}
+  err.textContent='';
+  var s=load();
+  s.ch.push({id:'c'+Date.now()+Math.floor(Math.random()*999),dir:document.getElementById('c-dir').value,
+    party:party,amt:amt,due:due,bank:val('c-bank'),no:val('c-no'),status:'pend'});
+  save(s);
+  document.getElementById('c-party').value='';document.getElementById('c-amt').value='';
+  document.getElementById('c-bank').value='';document.getElementById('c-no').value='';
+  render();
+  var b=this;b.textContent='اتضاف ✓';setTimeout(function(){b.textContent='ضيف الشيك'},1200);
+};
+document.getElementById('f-view').onchange=render;
+document.getElementById('c-print').onclick=function(){window.print()};
+
+(function init(){
+  var d=document.getElementById('c-due');if(!d.value)d.value=todayISO();
+  render();
+})();
+</script>
+<script src="license-lite.js"></script>
+<script>Lic.init({product:'shek',trialDays:7});</script>
+</body></html>
